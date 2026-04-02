@@ -1,0 +1,2016 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance Voting System</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    #app { display: flex; flex-direction: column; height: 100%; }
+    #dashboard-view, #admin-panel, #results-screen { overflow-y: auto; overflow-x: hidden; flex: 1; }
+    * { font-family: 'Poppins', sans-serif; }
+    h1, h2, h3, .title-font { font-family: 'Playfair Display', serif; }
+    .racing-bar { transition: width 0.8s ease-out; }
+    .vote-card { transition: all 0.3s ease; }
+    .vote-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+    .vote-card.selected { ring: 3px solid #f59e0b; background: rgba(245, 158, 11, 0.1); }
+    .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1a1f3a 50%, #2d1b69 100%); }
+    .glass-card { background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+    .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3); }
+    .gold-gradient:hover { box-shadow: 0 6px 25px rgba(245, 158, 11, 0.5); }
+    .perf-color-1 { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); }
+    .perf-color-2 { background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%); }
+    .perf-color-3 { background: linear-gradient(135deg, #f7b731 0%, #e17055 100%); }
+    .perf-color-4 { background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%); }
+    .perf-color-5 { background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%); }
+    .perf-color-6 { background: linear-gradient(135deg, #fdcb6e 0%, #e0a946 100%); }
+    .perf-color-7 { background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); }
+    .perf-color-8 { background: linear-gradient(135deg, #81ecec 0%, #00b894 100%); }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full gradient-bg">
+  <div id="app" class="w-full h-full">
+   <div id="dashboard-view" class="p-4 md:p-8 flex flex-col h-full">
+    <div class="absolute top-4 right-4 z-50" style="pointer-events: auto; cursor: pointer;">
+     <button onclick="showAdminLogin()" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all backdrop-blur cursor-pointer active:scale-95">🔐 Admin</button>
+    </div>
+    <div class="absolute top-4 left-4 z-50" style="pointer-events: auto; cursor: pointer;">
+     <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&amp;data=https://fbvn-voting.com" alt="QR Code" class="w-16 h-16 md:w-24 md:h-24 rounded-lg shadow-lg border-2 border-white cursor-pointer hover:shadow-xl transition-shadow" onclick="showQRModal()" loading="lazy" style="display: block;">
+    </div>
+    <div class="text-center mb-8">
+     <div class="w-24 h-24 mx-auto mb-4 rounded-full flex items-center justify-center shadow-2xl" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);">
+      <svg class="w-20 h-20" viewbox="0 0 200 200" fill="none">
+       <rect x="20" y="80" width="160" height="80" fill="#8B4513" stroke="#D2691E" stroke-width="3" /> <defs>
+        <radialgradient id="spotlight1" cx="30%" cy="50%">
+         <stop offset="0%" style="stop-color:#FFD700;stop-opacity:0.8" />
+         <stop offset="100%" style="stop-color:#FF6B00;stop-opacity:0.3" />
+        </radialgradient>
+        <radialgradient id="spotlight2" cx="70%" cy="50%">
+         <stop offset="0%" style="stop-color:#FF1493;stop-opacity:0.8" />
+         <stop offset="100%" style="stop-color:#FF69B4;stop-opacity:0.3" />
+        </radialgradient>
+       </defs> <circle cx="50" cy="60" r="35" fill="url(#spotlight1)" /><circle cx="150" cy="60" r="35" fill="url(#spotlight2)" /><ellipse cx="70" cy="110" rx="8" ry="15" fill="#FFD700" /><circle cx="70" cy="95" r="7" fill="#FFD700" /><ellipse cx="130" cy="110" rx="8" ry="15" fill="#FF1493" /><circle cx="130" cy="95" r="7" fill="#FF1493" /><ellipse cx="100" cy="115" rx="7" ry="12" fill="#00CED1" /><circle cx="100" cy="103" r="6" fill="#00CED1" />
+      </svg>
+     </div>
+     <h1 id="main-title" class="text-4xl md:text-5xl font-bold text-white mb-2">Performance Voting</h1>
+     <p id="event-name" class="text-amber-400 text-2xl md:text-3xl font-semibold mb-2">FBVN KOM &amp; Company Trip 2026</p>
+     <p class="text-slate-400 text-sm md:text-base max-w-md mx-auto mb-3">Weighted score: <span class="font-semibold text-amber-300" id="weight-display">MD 10% | HOD 40% | Officer 50%</span></p>
+     <p class="text-slate-300 text-base md:text-lg">Vote for your 3 favorite performances!</p>
+    </div>
+    <div class="flex-1 flex flex-col">
+     <div class="grid grid-cols-3 gap-2 md:gap-4 mb-8 flex-shrink-0">
+      <div class="glass-card rounded-2xl p-4 text-center">
+       <div class="text-3xl font-bold text-amber-600" id="total-votes">
+        0
+       </div>
+       <div class="text-slate-600 text-sm">
+        Total Votes
+       </div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 text-center">
+       <div class="text-3xl font-bold text-blue-600" id="total-voters">
+        0
+       </div>
+       <div class="text-slate-600 text-sm">
+        Voters
+       </div>
+      </div>
+      <div class="glass-card rounded-2xl p-4 text-center">
+       <div class="text-3xl font-bold text-emerald-600" id="total-performances">
+        0
+       </div>
+       <div class="text-slate-600 text-sm">
+        Performances
+       </div>
+      </div>
+     </div>
+     <div class="glass-card rounded-2xl p-6 mb-8">
+      <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mb-4">📊 Live Leaderboard</h2>
+      <div id="racing-chart" class="space-y-4"></div>
+     </div>
+     <div id="voting-status-banner" class="glass-card rounded-2xl p-4 mb-6 text-center">
+      <p id="voting-status-text" class="text-slate-600 font-semibold mb-2">⏱️ Voting not open yet</p>
+      <p id="voting-countdown-text" class="text-2xl font-bold text-amber-600 hidden"></p>
+     </div>
+     <div class="text-center mb-6"><button id="vote-button" onclick="showVoteModal()" disabled class="gold-gradient text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed">🗳️ Vote Now</button>
+     </div>
+     <div id="results-button-container" class="text-center mb-6 hidden"><button onclick="goToResultsScreen()" class="gold-gradient text-white font-bold py-4 px-8 rounded-2xl text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all">📊 View Results</button>
+     </div>
+     <div class="flex-1"></div>
+     <div class="text-center text-slate-400 text-sm font-medium py-4 border-t border-slate-700/30 mt-4">
+      Developed by SDD
+     </div>
+    </div>
+   </div>
+   <div id="vote-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden z-[9999] overflow-auto">
+    <div class="min-h-full flex items-start justify-center p-4 py-8">
+     <div class="glass-card rounded-3xl w-full max-w-2xl">
+      <div class="p-6 border-b border-slate-200">
+       <div class="flex justify-between items-center">
+        <h2 class="text-2xl font-bold text-slate-800">🗳️ Cast Your Vote</h2><button onclick="closeVoteModal()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+       </div>
+      </div>
+      <div class="p-6">
+       <div id="vote-step-1">
+        <div class="mb-8">
+         <h3 class="text-lg font-bold text-slate-800 mb-4">📝 Your Information</h3><label class="block text-slate-700 font-medium mb-2">Voter ID *</label>
+         <div class="relative">
+          <input type="text" id="voter-id-input" placeholder="e.g. vana.nguyen.bt" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none transition-colors" oninput="updateVoterIdSuggestions()">
+          <div id="voter-id-suggestions" class="absolute top-full left-0 right-0 mt-1 bg-white border-2 border-slate-200 rounded-xl shadow-lg hidden max-h-48 overflow-y-auto z-50"></div>
+         </div>
+         <p class="text-slate-500 text-sm mb-4 mt-2">Enter your employee ID</p>
+         <div id="voter-info-display" class="p-4 rounded-xl bg-amber-50 border-2 border-amber-200 hidden">
+          <div class="mb-3">
+           <p class="text-sm text-slate-600">Full Name:</p>
+           <p class="text-lg font-bold text-slate-800"><span id="detected-name">-</span></p>
+          </div>
+          <div>
+           <p class="text-sm text-slate-600">Your Role:</p>
+           <p class="text-lg font-bold text-amber-700"><span id="detected-role">Officer</span> (<span id="role-weight">50%</span> vote weight)</p>
+          </div>
+         </div>
+        </div>
+        <div class="mb-6">
+         <h3 class="text-lg font-bold text-slate-800 mb-4">🎭 Select Performances</h3>
+         <p class="text-slate-600 mb-2">Choose your <span class="font-bold text-amber-600">3 favorite performances</span></p>
+         <p class="text-sm text-slate-500 mb-4">Selected: <span id="selected-count" class="font-bold text-amber-600">0</span>/3</p>
+         <div id="performance-list" class="grid gap-3 mb-6 max-h-64 overflow-auto"></div>
+        </div>
+        <div id="vote-error-1" class="text-red-500 text-sm mb-4 hidden"></div><button onclick="submitVote()" id="submit-vote-btn" class="w-full gold-gradient text-white font-bold py-3 rounded-xl hover:shadow-lg transition-all disabled:opacity-50">🗳️ Cast Vote</button>
+       </div>
+       <div id="vote-step-2" class="hidden text-center py-8">
+        <div class="text-6xl mb-4">
+         ✅
+        </div>
+        <h3 class="text-2xl font-bold text-slate-800 mb-2">Vote Received!</h3>
+        <p class="text-slate-600 mb-6">Your vote has been recorded successfully.</p><button onclick="closeVoteModal()" class="gold-gradient text-white font-bold py-3 px-8 rounded-xl hover:shadow-lg transition-all">Done</button>
+       </div>
+       <div id="vote-step-3" class="hidden">
+        <div class="mb-8">
+         <h3 class="text-lg font-bold text-slate-800 mb-4">🔐 Verification Required</h3>
+         <p class="text-slate-600 mb-4" id="verification-message">For security, please enter the verification code provided to <strong id="role-for-verification">MD/HOD</strong> staff</p>
+         <div>
+          <input type="text" id="voter-phone-input" placeholder="Enter code" maxlength="4" inputmode="numeric" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none transition-colors text-center text-3xl font-bold tracking-widest" onkeypress="if(event.key==='Enter') verifyPhoneAndCastVote()">
+          <p class="text-slate-500 text-sm mt-2" id="verification-hint">Ask staff for the verification code</p>
+         </div>
+        </div>
+        <div id="phone-verify-error" class="text-red-500 text-sm mb-4 hidden p-3 bg-red-50 rounded-lg"></div>
+        <div class="flex gap-3"><button onclick="goBackToVoterInfo()" class="flex-1 bg-slate-200 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-300 transition-all">← Back</button><button onclick="verifyPhoneAndCastVote()" id="verify-phone-btn" class="flex-1 gold-gradient text-white font-bold py-3 rounded-xl hover:shadow-lg transition-all">✓ Verify &amp; Vote</button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div id="qr-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden z-[9999] flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl w-full max-w-md p-8">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-slate-800">📱 Scan to Vote</h2><button onclick="closeQRModal()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+     </div>
+     <div class="text-center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;data=https://fbvn-voting.com" alt="QR Code" class="w-full max-w-xs mx-auto rounded-lg shadow-lg border-4 border-white" loading="lazy">
+      <p class="text-slate-600 text-sm mt-4 font-semibold">FBVN Voting System</p>
+     </div>
+    </div>
+   </div>
+   <div id="admin-login-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden z-[9999] flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl w-full max-w-md p-6">
+     <h2 class="text-2xl font-bold text-slate-800 mb-6 text-center">🔐 Admin Access</h2>
+     <div class="mb-4"><label class="block text-slate-700 font-medium mb-2">Password</label><input type="password" id="admin-password" placeholder="Enter admin password" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none transition-colors" onkeypress="if(event.key==='Enter') loginAdmin()">
+     </div>
+     <div id="admin-login-error" class="text-red-500 text-sm mb-4 hidden"></div>
+     <div class="flex gap-3"><button onclick="closeAdminLogin()" class="flex-1 bg-slate-200 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-300 transition-all">Cancel</button><button onclick="loginAdmin()" class="flex-1 gold-gradient text-white font-bold py-3 rounded-xl hover:shadow-lg transition-all">Sign In</button>
+     </div>
+    </div>
+   </div>
+   <div id="results-screen" class="hidden p-4 md:p-8">
+    <div class="max-w-6xl mx-auto">
+     <div class="text-center mb-12">
+      <div class="mb-6"><span class="text-6xl block mb-4">🏆</span>
+       <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">Voting Results</h1>
+       <p class="text-amber-400 text-lg font-semibold" id="results-event-name"></p>
+      </div>
+     </div>
+     <div class="grid grid-cols-3 gap-4 mb-12 relative">
+      <div class="flex flex-col items-center" data-rank="second">
+       <div class="w-full rounded-2xl p-4 md:p-6 text-center glass-card mb-4 order-2">
+        <div class="text-5xl mb-3">
+         🥈
+        </div>
+        <h3 id="second-place-name" class="text-xl md:text-2xl font-bold text-slate-800 break-words line-clamp-none">Performance Name</h3>
+        <p id="second-place-score" class="text-amber-600 text-lg font-semibold mt-2">0.00%</p>
+       </div>
+       <div class="w-full h-32 md:h-40 rounded-t-3xl bg-gradient-to-b from-slate-400 to-slate-500 flex items-end justify-center pb-4 order-1"><span class="text-4xl">2</span>
+       </div>
+      </div>
+      <div class="flex flex-col items-center" data-rank="first">
+       <div class="w-full rounded-2xl p-4 md:p-6 text-center glass-card mb-4 ring-4 ring-amber-400 shadow-2xl order-2">
+        <div class="text-6xl mb-3">
+         👑
+        </div>
+        <h3 id="first-place-name" class="text-2xl md:text-3xl font-bold text-amber-600 break-words line-clamp-none">Performance Name</h3>
+        <p id="first-place-score" class="text-amber-600 text-xl font-bold mt-2">0.00%</p>
+       </div>
+       <div class="w-full h-48 md:h-56 rounded-t-3xl bg-gradient-to-b from-amber-400 to-amber-500 flex items-end justify-center pb-4 order-1"><span class="text-5xl font-bold text-white">1</span>
+       </div>
+      </div>
+      <div class="flex flex-col items-center" data-rank="third">
+       <div class="w-full rounded-2xl p-4 md:p-6 text-center glass-card mb-4 order-2">
+        <div class="text-5xl mb-3">
+         🥉
+        </div>
+        <h3 id="third-place-name" class="text-xl md:text-2xl font-bold text-slate-800 break-words line-clamp-none">Performance Name</h3>
+        <p id="third-place-score" class="text-amber-600 text-lg font-semibold mt-2">0.00%</p>
+       </div>
+       <div class="w-full h-24 md:h-32 rounded-t-3xl bg-gradient-to-b from-amber-700 to-amber-800 flex items-end justify-center pb-4 order-1"><span class="text-4xl">3</span>
+       </div>
+      </div>
+     </div>
+     <div class="glass-card rounded-2xl p-6 md:p-8 mb-8">
+      <h2 class="text-2xl font-bold text-slate-800 mb-6"><span>⭐</span> Recognition List</h2>
+      <div id="recognition-list" class="space-y-3"></div>
+     </div>
+     <div class="text-center"><button onclick="goBackToDashboard()" class="gold-gradient text-white font-bold py-3 px-8 rounded-xl hover:shadow-lg transition-all">← Back to Dashboard</button>
+     </div>
+    </div>
+   </div>
+   <div id="admin-panel" class="hidden p-4 md:p-8 h-full flex flex-col">
+    <div class="glass-card rounded-3xl p-6 max-w-6xl mx-auto w-full h-full flex flex-col">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-slate-800">⚙️ System Administration</h2><button onclick="exitAdmin()" class="text-slate-400 hover:text-slate-600 text-2xl">×</button>
+     </div>
+     <div class="flex gap-2 mb-6 border-b border-slate-200 pb-4 overflow-x-auto flex-shrink-0">
+      <button onclick="showAdminTab('general')" class="admin-tab px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap bg-slate-200 text-slate-700" data-tab="general">⚙️ General</button> <button onclick="showAdminTab('timer')" class="admin-tab px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap bg-slate-200 text-slate-700" data-tab="timer">⏱️ Timer</button> <button onclick="showAdminTab('prize')" class="admin-tab px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap bg-slate-200 text-slate-700" data-tab="prize">🏆 Prize Settings</button> <button onclick="showAdminTab('performances')" class="admin-tab px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap bg-slate-200 text-slate-700" data-tab="performances">🎭 Performances</button> <button onclick="showAdminTab('votes')" class="admin-tab px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap bg-slate-200 text-slate-700" data-tab="votes">📊 Votes</button> <button onclick="showAdminTab('manage-users')" class="admin-tab px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap bg-slate-200 text-slate-700" data-tab="manage-users">👥 Manage Voters</button>
+     </div>
+     <div class="flex-1 overflow-y-auto pr-2">
+      <div id="admin-tab-general" class="admin-tab-content space-y-6">
+       <div class="bg-gradient-to-r from-cyan-50 to-blue-50 rounded-2xl p-6 border-2 border-cyan-200 space-y-6">
+        <h3 class="text-lg font-bold text-slate-800 pb-3 border-b-2 border-cyan-300">⚙️ General Settings</h3>
+        <div>
+         <label class="block text-slate-700 font-semibold mb-2">Dashboard Title</label> <input type="text" id="dashboard-title-input" placeholder="FBVN KOM &amp; Company Trip 2026" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-cyan-500 focus:outline-none transition-colors">
+         <p class="text-sm text-slate-500 mt-2">The main event title shown on the dashboard</p>
+        </div>
+        <div>
+         <label class="block text-slate-700 font-semibold mb-2">QR Code URL</label> <input type="url" id="qr-code-url-input" placeholder="https://fbvn-voting.com" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-cyan-500 focus:outline-none transition-colors">
+         <p class="text-sm text-slate-500 mt-2">URL to generate QR code (where voters go to vote)</p>
+        </div>
+        <div class="p-4 rounded-xl bg-white border-2 border-slate-200">
+         <p class="text-sm font-semibold text-slate-700 mb-3">📱 QR Code Preview</p>
+         <div class="flex justify-center">
+          <img id="qr-preview" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&amp;data=https://fbvn-voting.com" alt="QR Code Preview" class="w-40 h-40 rounded-lg shadow-lg border-2 border-slate-200" loading="lazy">
+         </div>
+        </div>
+        <div class="flex gap-3"><button onclick="saveGeneralSettings()" class="flex-1 gold-gradient text-white font-bold py-3 rounded-xl hover:shadow-lg transition-all active:scale-95">💾 Save Settings</button>
+        </div>
+        <div id="general-save-status" class="text-center text-sm hidden p-3 rounded-lg"></div>
+       </div>
+      </div>
+      <div id="admin-tab-timer" class="admin-tab-content space-y-6">
+       <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-6">
+        <div class="mb-6"><label class="block text-slate-700 font-semibold mb-2">Duration (minutes)</label><input type="number" id="timer-duration-input" min="1" max="120" value="5" class="w-full md:w-32 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none font-bold text-lg">
+        </div>
+        <div class="flex gap-3 mb-6"><button onclick="startVotingTimer()" id="start-timer-btn" class="flex-1 md:flex-none gold-gradient text-white font-bold py-3 px-6 rounded-xl hover:shadow-lg transition-all">▶️ Start Voting</button><button onclick="stopVotingTimer()" id="stop-timer-btn" disabled class="flex-1 md:flex-none bg-red-500 text-white font-bold py-3 px-6 rounded-xl hover:bg-red-600 transition-all disabled:opacity-50">⏹️ End Voting</button>
+        </div>
+        <div id="admin-timer-status" class="text-lg font-semibold text-slate-700 mb-2">
+         Status: Not Started
+        </div>
+        <div id="admin-timer-countdown" class="text-3xl font-bold text-amber-600 hidden">
+         - Time Remaining: 05:00
+        </div>
+       </div>
+       <div class="bg-gradient-to-r from-red-50 to-rose-50 rounded-2xl p-6 border-2 border-red-200">
+        <h3 class="text-lg font-bold text-red-700 mb-3 pb-3 border-b-2 border-red-200">⚠️ Danger Zone - Hard Reset</h3>
+        <p class="text-sm text-slate-600 mb-4">Permanently delete ALL system data including performances, voters, votes, and settings. This cannot be undone.</p><button onclick="hardResetAllData()" class="w-full bg-red-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-red-700 transition-all">🗑️ Hard Reset All Data</button>
+       </div>
+      </div>
+      <div id="admin-tab-votes" class="admin-tab-content hidden">
+       <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl p-6 h-full flex flex-col">
+        <h3 class="text-lg font-bold text-slate-800 mb-4 pb-3 border-b-2 border-blue-300">🗳️ All Votes</h3>
+        <div id="votes-admin-list" class="space-y-3 overflow-auto flex-1"></div>
+       </div>
+      </div>
+      <div id="admin-tab-prize" class="admin-tab-content hidden bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-6 space-y-6">
+       <div><label class="block text-slate-700 font-semibold mb-2">Number of Recognition Prizes</label><input type="number" id="recognition-count-input" min="0" max="20" value="4" class="w-full md:w-32 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none font-bold text-lg">
+        <p class="text-sm text-slate-500 mt-2">Set how many performances get recognition awards (apart from Top 3)</p>
+       </div>
+       <div class="border-t-2 border-slate-300 pt-6">
+        <h3 class="text-lg font-bold text-slate-800 mb-4">Voting Weights by Role</h3>
+        <div class="space-y-4">
+         <div class="bg-white rounded-xl p-4"><label class="block text-slate-700 font-semibold mb-2">MD (Management Director) Weight (%)</label>
+          <div class="flex items-center gap-3"><input type="number" id="md-weight-input" min="0" max="100" value="10" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none font-bold" oninput="updateTotalWeight()"><span class="text-slate-600 font-bold text-lg">%</span>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-4"><label class="block text-slate-700 font-semibold mb-2">HOD (Head of Department) Weight (%)</label>
+          <div class="flex items-center gap-3"><input type="number" id="hod-weight-input" min="0" max="100" value="40" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold" oninput="updateTotalWeight()"><span class="text-slate-600 font-bold text-lg">%</span>
+          </div>
+         </div>
+         <div class="bg-white rounded-xl p-4"><label class="block text-slate-700 font-semibold mb-2">Officer Weight (%)</label>
+          <div class="flex items-center gap-3"><input type="number" id="officer-weight-input" min="0" max="100" value="50" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-orange-500 focus:outline-none font-bold" oninput="updateTotalWeight()"><span class="text-slate-600 font-bold text-lg">%</span>
+          </div>
+         </div>
+         <div class="bg-amber-50 rounded-xl p-4 border-2 border-amber-200">
+          <p class="text-sm text-slate-600 mb-2">Total Weight: <span id="total-weight-display" class="font-bold text-amber-700">100%</span></p>
+          <p class="text-xs text-slate-500">⚠️ Recommended: 100% total</p>
+         </div>
+        </div><button onclick="saveWeightSettings()" class="w-full gold-gradient text-white font-bold py-3 rounded-xl hover:shadow-lg transition-all mt-6">💾 Save Settings</button>
+        <div id="weight-save-status" class="text-center text-sm mt-3 hidden"></div>
+       </div>
+      </div>
+      <div id="admin-tab-performances" class="admin-tab-content hidden space-y-6">
+       <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-6 border-2 border-purple-200">
+        <h3 class="text-lg font-bold text-slate-800 mb-4 pb-3 border-b-2 border-purple-300">🎭 Add Performance</h3>
+        <div class="flex gap-3 flex-col md:flex-row"><input type="text" id="new-performance" placeholder="Enter performance name" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none transition-colors"><button onclick="addPerformance()" class="gold-gradient text-white font-bold px-6 py-3 rounded-xl hover:shadow-lg transition-all whitespace-nowrap">+ Add</button>
+        </div>
+       </div>
+       <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-2xl p-6 border-2 border-indigo-200">
+        <h3 class="text-lg font-bold text-slate-800 mb-4 pb-3 border-b-2 border-indigo-300">📋 Performances List</h3>
+        <div id="performance-admin-list" class="space-y-3"></div>
+       </div>
+      </div>
+      <div id="admin-tab-manage-users" class="admin-tab-content hidden space-y-6">
+       <!-- Import Section -->
+       <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-6 border-2 border-purple-200">
+        <h3 class="text-lg font-bold text-slate-800 mb-4 pb-3 border-b-2 border-purple-300">📤 Import Voters (CSV)</h3>
+        <div class="bg-white rounded-xl p-4 mb-6">
+         <p class="text-sm text-slate-600 mb-3 font-semibold">Format CSV (1 file for all roles):</p>
+         <div class="bg-slate-50 rounded px-3 py-2 text-xs font-mono text-slate-600 overflow-auto mb-3">
+          Full Name,Role,Voter ID<br>
+           John Doe,MD,john.doe<br>
+           Jane Smith,HOD,jane.smith<br>
+           Mike Johnson,Officer,mike.johnson
+         </div>
+         <p class="text-xs text-slate-500 mt-3"><strong>Note:</strong> Role must be MD, HOD, or Officer</p>
+        </div><input type="file" id="csv-import-all" accept=".csv" class="block w-full mb-4 text-sm"> <button onclick="importAllVoters()" class="w-full gold-gradient text-white font-bold px-4 py-3 rounded-xl hover:shadow-lg transition-all">📤 Import Voters</button>
+        <div id="csv-status-all" class="text-sm mt-4 hidden p-3 rounded-lg"></div>
+       </div><!-- MD Users -->
+       <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border-2 border-blue-200">
+        <h3 class="text-lg font-bold text-slate-800 mb-4 pb-3 border-b-2 border-blue-300">👔 MD (Management Director) <span class="text-sm font-normal text-slate-600 ml-2" id="md-count">(0)</span></h3>
+        <div class="flex gap-2 mb-6 flex-col md:flex-row"><input type="text" id="new-md-name" placeholder="Full Name" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors"><input type="text" id="new-md-voter-id" placeholder="Voter ID (e.g. vana.nguyen.bt)" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:outline-none transition-colors"><button onclick="addMD()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl transition-all">+ Add</button>
+        </div>
+        <div id="md-admin-list" class="space-y-2 max-h-40 overflow-auto"></div>
+       </div><!-- HOD Users -->
+       <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl p-6 border-2 border-emerald-200">
+        <h3 class="text-lg font-bold text-slate-800 mb-4 pb-3 border-b-2 border-emerald-300">💼 HOD (Head of Department) <span class="text-sm font-normal text-slate-600 ml-2" id="hod-count">(0)</span></h3>
+        <div class="flex gap-2 mb-6 flex-col md:flex-row"><input type="text" id="new-hod-name" placeholder="Full Name" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none transition-colors"><input type="text" id="new-hod-voter-id" placeholder="Voter ID (e.g. vana.nguyen.bt)" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none transition-colors"><button onclick="addHOD()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl transition-all">+ Add</button>
+        </div>
+        <div id="hod-admin-list" class="space-y-2 max-h-40 overflow-auto"></div>
+       </div><!-- Officer Users -->
+       <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-6 border-2 border-orange-200">
+        <h3 class="text-lg font-bold text-slate-800 mb-4 pb-3 border-b-2 border-orange-300">👨‍💼 Officers <span class="text-sm font-normal text-slate-600 ml-2" id="officer-count">(0)</span></h3>
+        <div class="flex gap-2 mb-6 flex-col md:flex-row"><input type="text" id="new-officer-name" placeholder="Full Name" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-orange-500 focus:outline-none transition-colors"><input type="text" id="new-officer-voter-id" placeholder="Voter ID (e.g. vana.nguyen.bt)" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-orange-500 focus:outline-none transition-colors"><button onclick="addOfficer()" class="bg-orange-600 hover:bg-orange-700 text-white font-bold px-6 py-3 rounded-xl transition-all">+ Add</button>
+        </div>
+        <div id="officer-admin-list" class="space-y-2 max-h-40 overflow-auto"></div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // DECLARE GLOBAL VARIABLES FIRST
+    const defaultConfig = {
+      main_title: 'Performance Voting',
+      event_name: 'FBVN KOM & Company Trip 2026',
+      voting_duration: 5,
+      primary_color: '#f59e0b',
+      secondary_color: '#1e3a5f',
+      text_color: '#334155',
+      background_color: '#0f172a',
+      accent_color: '#10b981'
+    };
+
+    let allData = [];
+    let performances = [];
+    let mdList = [];
+    let hodList = [];
+    let officerList = [];
+    let votes = [];
+    let votingStatus = null;
+    let votingTimerInterval = null;
+    let votingTimeRemaining = 0;
+    let votingActive = false;
+    let selectedRole = null;
+    let selectedPerformances = [];
+    let isAdmin = false;
+    let recognitionCount = 4;
+    let voteSubmissionQueue = [];
+    let isProcessingVotes = false;
+    let resultsCountdownStarted = false;
+    let prizeSettings = null;
+    let generalSettings = null;
+    let ROLE_WEIGHTS = { 'MD': 0.10, 'HOD': 0.40, 'Officer': 0.50 };
+    let isMobileVoter = false;
+    let isDesktopProjector = false;
+
+    // MODAL FUNCTIONS - DEFINED FIRST BEFORE HTML RENDERS
+    function showAdminLogin() {
+      console.log('Admin login clicked');
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+      document.getElementById('admin-password').value = '';
+      document.getElementById('admin-login-error').classList.add('hidden');
+      document.getElementById('admin-password').focus();
+    }
+    function closeAdminLogin() { 
+      console.log('Closing admin login');
+      document.getElementById('admin-login-modal').classList.add('hidden'); 
+    }
+    function showQRModal() { 
+      console.log('QR modal clicked');
+      // Update QR code in modal based on current settings
+      if (generalSettings && generalSettings.qr_code_url) {
+        const modalQRImg = document.querySelector('#qr-modal img');
+        if (modalQRImg) {
+          modalQRImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(generalSettings.qr_code_url)}`;
+        }
+      }
+      document.getElementById('qr-modal').classList.remove('hidden'); 
+    }
+    function closeQRModal() { 
+      console.log('Closing QR modal');
+      document.getElementById('qr-modal').classList.add('hidden'); 
+    }
+    function showVoteModal() {
+      if (!votingActive) return;
+      document.getElementById('vote-modal').classList.remove('hidden');
+      document.getElementById('vote-step-1').classList.remove('hidden');
+      document.getElementById('vote-step-2').classList.add('hidden');
+      document.getElementById('vote-step-3').classList.add('hidden');
+      updatePerformanceList();
+      document.getElementById('voter-email').focus();
+    }
+    function closeVoteModal() {
+      document.getElementById('vote-modal').classList.add('hidden');
+      selectedPerformances = [];
+      document.getElementById('selected-count').textContent = '0';
+    }
+    function goToResultsScreen() {
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('results-screen').classList.remove('hidden');
+      showResultsScreen();
+    }
+    function goBackToDashboard() {
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('dashboard-view').classList.remove('hidden');
+      
+      // Clean up countdown completely
+      if (window.stopCountdown) {
+        window.stopCountdown();
+        window.stopCountdown = null;
+      }
+      
+      // Remove countdown overlay if exists
+      const overlay = document.getElementById('results-countdown-overlay');
+      if (overlay) overlay.remove();
+      
+      // Reset countdown flag so it won't restart automatically
+      resultsCountdownStarted = false;
+      
+      // Clear any countdown intervals
+      if (votingTimerInterval) {
+        clearInterval(votingTimerInterval);
+        votingTimerInterval = null;
+      }
+      
+      updateDashboard();
+    }
+    function exitAdmin() {
+      isAdmin = false;
+      document.getElementById('admin-panel').classList.add('hidden');
+      document.getElementById('dashboard-view').classList.remove('hidden');
+      updateDashboard();
+    }
+    function showAdminTab(tabName) {
+      document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.admin-tab').forEach(btn => { btn.classList.remove('bg-amber-500', 'text-white'); btn.classList.add('bg-slate-200', 'text-slate-700'); });
+      const tabEl = document.getElementById(`admin-tab-${tabName}`);
+      if (tabEl) tabEl.classList.remove('hidden');
+      const btnEl = document.querySelector(`[data-tab="${tabName}"]`);
+      if (btnEl) { btnEl.classList.remove('bg-slate-200', 'text-slate-700'); btnEl.classList.add('bg-amber-500', 'text-white'); }
+    }
+
+    // ADMIN FUNCTIONS
+    function loginAdmin() {
+      const password = document.getElementById('admin-password').value;
+      const errorEl = document.getElementById('admin-login-error');
+      if (password === 'FbvnAdmin123') {
+        isAdmin = true;
+        closeAdminLogin();
+        document.getElementById('dashboard-view').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        showAdminTab('timer');
+      } else {
+        errorEl.textContent = 'Incorrect password';
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function showErrorNotification(message) {
+      const errorMsg = document.createElement('div');
+      errorMsg.textContent = message;
+      errorMsg.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#ef4444;color:white;padding:16px 24px;border-radius:12px;z-index:1000;font-weight:bold;';
+      document.body.appendChild(errorMsg);
+      setTimeout(() => errorMsg.remove(), 2500);
+    }
+
+    async function startVotingTimer() {
+      const durationInput = document.getElementById('timer-duration-input');
+      const duration = parseInt(durationInput.value) || 5;
+      if (duration < 1 || duration > 120) {
+        showErrorNotification('⚠️ Duration must be 1-120 minutes');
+        return;
+      }
+      const startBtn = document.getElementById('start-timer-btn');
+      if (startBtn) { startBtn.disabled = true; startBtn.textContent = '⏳ Starting...'; }
+      const result = await window.dataSdk.create({
+        type: 'voting_status',
+        start_time: new Date().toISOString(),
+        duration_minutes: duration
+      });
+      if (result.isOk) {
+        showErrorNotification('✅ Voting started!');
+      } else {
+        showErrorNotification('❌ Failed to start voting');
+        if (startBtn) startBtn.disabled = false;
+      }
+    }
+
+    async function stopVotingTimer() {
+      if (window.stopCountdown) window.stopCountdown();
+      if (votingTimerInterval) {
+        clearInterval(votingTimerInterval);
+        votingTimerInterval = null;
+      }
+      votingActive = false;
+      votingTimeRemaining = 0;
+      const overlay = document.getElementById('results-countdown-overlay');
+      if (overlay) overlay.remove();
+      resultsCountdownStarted = false;
+      
+      // Update voting_status record with is_ended flag instead of creating new record
+      if (votingStatus) {
+        const result = await window.dataSdk.update({
+          ...votingStatus,
+          is_ended: true
+        });
+        if (!result.isOk) {
+          console.error('Failed to mark voting as ended:', result.error);
+        }
+      }
+      updateVotingStatusBanner();
+      updateTimerDisplay();
+      updateDashboard();
+    }
+
+    async function addPerformance() {
+      const input = document.getElementById('new-performance');
+      const name = input.value.trim();
+      if (!name) {
+        showErrorNotification('⚠️ Please enter a performance name');
+        return;
+      }
+      if (performances.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        showErrorNotification('⚠️ This performance already exists');
+        return;
+      }
+      const result = await window.dataSdk.create({
+        type: 'performance',
+        name: name
+      });
+      if (result.isOk) input.value = '';
+      else showErrorNotification('❌ Failed to add performance');
+    }
+
+    async function deletePerformance(id) {
+      const perf = allData.find(d => d.__backendId === id);
+      if (perf) await window.dataSdk.delete(perf);
+    }
+
+    async function addMD() {
+      const nameInput = document.getElementById('new-md-name');
+      const voterIdInput = document.getElementById('new-md-voter-id');
+      const name = nameInput.value.trim();
+      const voterId = voterIdInput.value.trim();
+      if (!name || !voterId) { showErrorNotification('⚠️ Please fill in all fields'); return; }
+      const allVoters = [...mdList, ...hodList, ...officerList];
+      if (allVoters.some(u => u.voter_id.toLowerCase() === voterId.toLowerCase())) { showErrorNotification('⚠️ This voter ID already exists'); return; }
+      const result = await window.dataSdk.create({ type: 'md', name, voter_id: voterId, role: 'MD' });
+      if (result.isOk) { nameInput.value = ''; voterIdInput.value = ''; showErrorNotification('✅ MD added successfully'); }
+      else showErrorNotification('❌ Failed to add MD');
+    }
+
+    async function addHOD() {
+      const nameInput = document.getElementById('new-hod-name');
+      const voterIdInput = document.getElementById('new-hod-voter-id');
+      const name = nameInput.value.trim();
+      const voterId = voterIdInput.value.trim();
+      if (!name || !voterId) { showErrorNotification('⚠️ Please fill in all fields'); return; }
+      const allVoters = [...mdList, ...hodList, ...officerList];
+      if (allVoters.some(u => u.voter_id.toLowerCase() === voterId.toLowerCase())) { showErrorNotification('⚠️ This voter ID already exists'); return; }
+      const result = await window.dataSdk.create({ type: 'hod', name, voter_id: voterId, role: 'HOD' });
+      if (result.isOk) { nameInput.value = ''; voterIdInput.value = ''; showErrorNotification('✅ HOD added successfully'); }
+      else showErrorNotification('❌ Failed to add HOD');
+    }
+
+    async function addOfficer() {
+      const nameInput = document.getElementById('new-officer-name');
+      const voterIdInput = document.getElementById('new-officer-voter-id');
+      const name = nameInput.value.trim();
+      const voterId = voterIdInput.value.trim();
+      if (!name || !voterId) { showErrorNotification('⚠️ Please fill in all fields'); return; }
+      const allVoters = [...mdList, ...hodList, ...officerList];
+      if (allVoters.some(u => u.voter_id.toLowerCase() === voterId.toLowerCase())) { showErrorNotification('⚠️ This voter ID already exists'); return; }
+      const result = await window.dataSdk.create({ type: 'officer', name, voter_id: voterId, role: 'Officer' });
+      if (result.isOk) { nameInput.value = ''; voterIdInput.value = ''; showErrorNotification('✅ Officer added successfully'); }
+      else showErrorNotification('❌ Failed to add Officer');
+    }
+
+    async function deleteMD(id) { const md = allData.find(d => d.__backendId === id); if (md) await window.dataSdk.delete(md); }
+    async function deleteHOD(id) { const hod = allData.find(d => d.__backendId === id); if (hod) await window.dataSdk.delete(hod); }
+    async function deleteOfficer(id) { const officer = allData.find(d => d.__backendId === id); if (officer) await window.dataSdk.delete(officer); }
+
+    function exportVoters() {
+      const voters = [...mdList, ...hodList, ...officerList];
+      if (voters.length === 0) { showErrorNotification('⚠️ No voters to export'); return; }
+      const exportData = voters.map(v => ({
+        name: v.name,
+        email: v.email,
+        role: v.role
+      }));
+      const dataStr = JSON.stringify(exportData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `voters_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showErrorNotification(`✅ Exported ${voters.length} voters`);
+    }
+
+    function importVoters() {
+      const fileInput = document.getElementById('import-file');
+      const file = fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const importedVoters = JSON.parse(e.target.result);
+          if (!Array.isArray(importedVoters)) { showErrorNotification('⚠️ Invalid file format'); return; }
+          const allVoters = [...mdList, ...hodList, ...officerList];
+          let addedCount = 0;
+          for (const voter of importedVoters) {
+            if (!voter.name || !voter.email || !voter.role) { showErrorNotification('⚠️ Invalid voter data in file'); return; }
+            if (allVoters.some(v => v.email.toLowerCase() === voter.email.toLowerCase())) continue;
+            if (!voter.email.endsWith('@fujifilm.com')) continue;
+            const roleType = voter.role === 'MD' ? 'md' : voter.role === 'HOD' ? 'hod' : 'officer';
+            const result = await window.dataSdk.create({
+              type: roleType,
+              name: voter.name,
+              email: voter.email.toLowerCase(),
+              role: voter.role
+            });
+            if (result.isOk) addedCount++;
+          }
+          showErrorNotification(`✅ Imported ${addedCount} new voters`);
+          fileInput.value = '';
+        } catch (error) {
+          showErrorNotification('❌ Failed to parse file');
+          fileInput.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function importAllVoters() {
+      const file = document.getElementById('csv-import-all').files[0];
+      const statusEl = document.getElementById('csv-status-all');
+      const importBtn = document.querySelector('button[onclick="importAllVoters()"]');
+      const fileInput = document.getElementById('csv-import-all');
+      
+      if (!file) {
+        statusEl.innerHTML = '❌ <strong>Please select CSV file</strong>';
+        statusEl.classList.remove('hidden');
+        statusEl.style.color = '#ef4444';
+        return;
+      }
+
+      // Disable button and file input during import
+      importBtn.disabled = true;
+      fileInput.disabled = true;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const lines = e.target.result.split('\n');
+          let count = 0;
+          let skipCount = 0;
+          const totalLines = lines.length - 1;
+
+          statusEl.innerHTML = `📤 <strong>Processing...</strong><br><small>Total: ${totalLines} | Imported: 0 | Skipped: 0</small>`;
+          statusEl.classList.remove('hidden');
+          statusEl.style.color = '#3b82f6';
+
+          for (let idx = 1; idx < lines.length; idx++) {
+            const line = lines[idx].trim();
+            if (!line) continue;
+
+            const [name, role, voterId] = line.split(',').map(s => s.trim());
+
+            if (!name || !role || !voterId) {
+              skipCount++;
+              statusEl.innerHTML = `📤 <strong>Processing...</strong><br><small>Total: ${totalLines} | Imported: ${count} | Skipped: ${skipCount}</small>`;
+              continue;
+            }
+
+            if (!['MD', 'HOD', 'Officer', 'OFFICER'].includes(role)) {
+              skipCount++;
+              statusEl.innerHTML = `📤 <strong>Processing...</strong><br><small>Total: ${totalLines} | Imported: ${count} | Skipped: ${skipCount}</small>`;
+              continue;
+            }
+
+            const roleNormalized = role === 'OFFICER' ? 'Officer' : role;
+            const roleType = role === 'MD' ? 'md' : role === 'HOD' ? 'hod' : 'officer';
+            const roleList = role === 'MD' ? mdList : role === 'HOD' ? hodList : officerList;
+            
+            if (!roleList.some(u => u.voter_id.toLowerCase() === voterId.toLowerCase())) {
+              const result = await window.dataSdk.create({
+                type: roleType,
+                name: name,
+                voter_id: voterId,
+                role: roleNormalized
+              });
+
+              if (result.isOk) {
+                count++;
+              } else {
+                skipCount++;
+              }
+            } else {
+              skipCount++;
+            }
+
+            statusEl.innerHTML = `📤 <strong>Processing...</strong><br><small>Total: ${totalLines} | Imported: ${count} | Skipped: ${skipCount}</small>`;
+            
+            if ((count + skipCount) % 5 === 0) {
+              await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            
+            if ((count + skipCount) % 20 === 0) {
+              await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+          }
+
+          fileInput.value = '';
+
+          if (count === 0) {
+            statusEl.innerHTML = `❌ <strong>Import failed!</strong><br><small>Imported: 0/${totalLines}</small>`;
+            statusEl.style.color = '#ef4444';
+          } else {
+            statusEl.innerHTML = `✅ <strong>Imported ${count}/${totalLines} voters successfully!</strong><br><small>Refresh page to see all voters</small>`;
+            statusEl.style.color = '#10b981';
+          }
+          
+        } catch (error) {
+          statusEl.innerHTML = `❌ <strong>Error reading file:</strong> ${error.message}`;
+          statusEl.style.color = '#ef4444';
+          fileInput.value = '';
+          setTimeout(() => {
+            statusEl.classList.add('hidden');
+          }, 5000);
+        } finally {
+          // Re-enable button and file input after import
+          importBtn.disabled = false;
+          fileInput.disabled = false;
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function updateTotalWeight() {
+      const mdVal = parseInt(document.getElementById('md-weight-input').value) || 0;
+      const hodVal = parseInt(document.getElementById('hod-weight-input').value) || 0;
+      const officerVal = parseInt(document.getElementById('officer-weight-input').value) || 0;
+      const total = mdVal + hodVal + officerVal;
+      const totalWeightEl = document.getElementById('total-weight-display');
+      if (totalWeightEl) {
+        totalWeightEl.textContent = `${total}%`;
+        if (total !== 100) { totalWeightEl.classList.add('text-red-600'); totalWeightEl.classList.remove('text-amber-700'); }
+        else { totalWeightEl.classList.remove('text-red-600'); totalWeightEl.classList.add('text-amber-700'); }
+      }
+    }
+
+    async function saveWeightSettings() {
+      const mdVal = parseInt(document.getElementById('md-weight-input').value) || 0;
+      const hodVal = parseInt(document.getElementById('hod-weight-input').value) || 0;
+      const officerVal = parseInt(document.getElementById('officer-weight-input').value) || 0;
+      const total = mdVal + hodVal + officerVal;
+      if (total === 0 || total !== 100) { showErrorNotification(`⚠️ Total weight must equal 100% (currently ${total}%)`); return; }
+      const newRecognitionCount = parseInt(document.getElementById('recognition-count-input').value) || 4;
+      const saveBtn = document.querySelector('button[onclick="saveWeightSettings()"]');
+      const statusEl = document.getElementById('weight-save-status');
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ Saving...'; }
+      if (prizeSettings) await window.dataSdk.delete(prizeSettings);
+      const result = await window.dataSdk.create({
+        type: 'prize_settings',
+        md_weight: mdVal,
+        hod_weight: hodVal,
+        officer_weight: officerVal,
+        recognition_count: newRecognitionCount
+      });
+      if (result.isOk) {
+        ROLE_WEIGHTS['MD'] = mdVal / 100;
+        ROLE_WEIGHTS['HOD'] = hodVal / 100;
+        ROLE_WEIGHTS['Officer'] = officerVal / 100;
+        recognitionCount = newRecognitionCount;
+        statusEl.innerHTML = '✅ Settings saved!';
+        statusEl.classList.remove('hidden', 'text-red-500');
+        statusEl.classList.add('text-green-600');
+        updateDashboard();
+        setTimeout(() => { statusEl.classList.add('hidden'); if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 Save Settings'; } }, 2500);
+      } else {
+        statusEl.innerHTML = '❌ Failed to save settings';
+        statusEl.classList.remove('hidden', 'text-green-600');
+        statusEl.classList.add('text-red-500');
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '💾 Save Settings'; }
+        setTimeout(() => { statusEl.classList.add('hidden'); }, 2500);
+      }
+    }
+
+    function showHardResetConfirm() {
+      const overlay = document.createElement('div');
+      overlay.id = 'hard-reset-confirm-overlay';
+      overlay.className = 'fixed inset-0 bg-black/70 backdrop-blur-sm z-[10000] flex items-center justify-center p-4';
+      overlay.innerHTML = `
+        <div class="glass-card rounded-3xl w-full max-w-md p-6">
+          <h2 class="text-2xl font-bold text-red-700 mb-4">⚠️ Hard Reset</h2>
+          <p class="text-slate-700 mb-2 font-semibold">This will permanently delete:</p>
+          <ul class="text-slate-600 text-sm mb-6 space-y-1 ml-4">
+            <li>• All performances</li>
+            <li>• All votes</li>
+            <li>• All voters (MD, HOD, Officers)</li>
+          </ul>
+          <p class="text-red-600 font-bold mb-6">This cannot be undone!</p>
+          <div class="flex gap-3">
+            <button onclick="cancelHardReset()" class="flex-1 bg-slate-300 text-slate-700 font-bold py-3 rounded-xl hover:bg-slate-400 transition-all">Cancel</button>
+            <button onclick="executeHardReset()" class="flex-1 bg-red-600 text-white font-bold py-3 rounded-xl hover:bg-red-700 transition-all">Delete All</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+    }
+
+    function cancelHardReset() {
+      const overlay = document.getElementById('hard-reset-confirm-overlay');
+      if (overlay) overlay.remove();
+    }
+
+    async function executeHardReset() {
+      const overlay = document.getElementById('hard-reset-confirm-overlay');
+      if (overlay) overlay.remove();
+
+      // Show loading state
+      const loadingOverlay = document.createElement('div');
+      loadingOverlay.id = 'hard-reset-loading-overlay';
+      loadingOverlay.className = 'fixed inset-0 bg-black/70 backdrop-blur-sm z-[10000] flex items-center justify-center';
+      loadingOverlay.innerHTML = `
+        <div class="text-center">
+          <div class="text-6xl mb-4">⏳</div>
+          <p class="text-white text-xl font-bold">Resetting system...</p>
+          <p id="reset-progress" class="text-white text-sm mt-3">Deleting records...</p>
+        </div>
+      `;
+      document.body.appendChild(loadingOverlay);
+
+      try {
+        // Stop voting timers
+        if (window.stopCountdown) window.stopCountdown();
+        if (votingTimerInterval) {
+          clearInterval(votingTimerInterval);
+          votingTimerInterval = null;
+        }
+
+        // Close vote modal if open
+        const voteModal = document.getElementById('vote-modal');
+        if (voteModal && !voteModal.classList.contains('hidden')) {
+          voteModal.classList.add('hidden');
+        }
+
+        // Close countdown overlay if exists
+        const countdownOverlay = document.getElementById('results-countdown-overlay');
+        if (countdownOverlay) {
+          countdownOverlay.remove();
+        }
+
+        // Reset voting state
+        votingActive = false;
+        votingStatus = null;
+        votingTimeRemaining = 0;
+        resultsCountdownStarted = false;
+
+        // Return to dashboard view
+        const dashboardView = document.getElementById('dashboard-view');
+        const resultsScreen = document.getElementById('results-screen');
+        if (dashboardView.classList.contains('hidden')) dashboardView.classList.remove('hidden');
+        if (!resultsScreen.classList.contains('hidden')) resultsScreen.classList.add('hidden');
+
+        // Delete all data types that need to be reset
+        const typesToDelete = ['performance', 'vote', 'md', 'hod', 'officer', 'voting_status', 'voting_ended', 'prize_settings'];
+        const recordsToDelete = allData.filter(d => typesToDelete.includes(d.type));
+
+        // Delete records with delay to avoid server overload
+        const progressEl = document.getElementById('reset-progress');
+        const totalToDelete = recordsToDelete.length;
+        for (let i = 0; i < recordsToDelete.length; i++) {
+          const record = recordsToDelete[i];
+          await window.dataSdk.delete(record);
+          
+          // Update progress
+          const progress = Math.round(((i + 1) / totalToDelete) * 100);
+          if (progressEl) {
+            progressEl.textContent = `Deleting records... ${progress}% (${i + 1}/${totalToDelete})`;
+          }
+          
+          // Add delay every 10 records to prevent server overload
+          if ((i + 1) % 10 === 0) {
+            await new Promise(resolve => setTimeout(resolve, 1500));
+          }
+        }
+
+        // Remove loading overlay
+        const loadingEl = document.getElementById('hard-reset-loading-overlay');
+        if (loadingEl) loadingEl.remove();
+
+        // Show success message
+        showErrorNotification('✅ Hard reset complete!');
+
+        // Update UI
+        updateAdminPanel();
+        updateDashboard();
+        updateVotingStatusBanner();
+        updateTimerDisplay();
+
+      } catch (error) {
+        console.error('Error during hard reset:', error);
+        const loadingEl = document.getElementById('hard-reset-loading-overlay');
+        if (loadingEl) loadingEl.remove();
+        showErrorNotification('❌ Error during reset: ' + error.message);
+      }
+    }
+
+    async function hardResetAllData() {
+      showHardResetConfirm();
+    }
+
+    // VOTING FUNCTIONS
+    function updateVoterIdSuggestions() {
+      const input = document.getElementById('voter-id-input').value.trim().toLowerCase();
+      const suggestionsEl = document.getElementById('voter-id-suggestions');
+      if (input.length >= 2) {
+        const allVoters = [...mdList, ...hodList, ...officerList];
+        const matches = allVoters.filter(v => v.voter_id.toLowerCase().includes(input)).slice(0, 5);
+        if (matches.length > 0) {
+          suggestionsEl.innerHTML = matches.map(voter => `
+            <div class="px-4 py-2 hover:bg-amber-50 cursor-pointer border-b border-slate-100" onclick="selectSuggestedVoterId('${voter.voter_id}')">
+              <div class="font-medium text-slate-700">${voter.name}</div>
+              <div class="text-sm text-slate-500">${voter.voter_id} • ${voter.role}</div>
+            </div>
+          `).join('');
+          suggestionsEl.classList.remove('hidden');
+        } else suggestionsEl.classList.add('hidden');
+      } else suggestionsEl.classList.add('hidden');
+      
+      if (input.length >= 2) {
+        const voterData = findVoterByVoterId(input);
+        if (voterData) {
+          const detectedRole = voterData.role;
+          selectedRole = detectedRole;
+          document.getElementById('detected-name').textContent = voterData.name;
+          document.getElementById('detected-role').textContent = detectedRole;
+          document.getElementById('role-weight').textContent = Math.round(ROLE_WEIGHTS[detectedRole] * 100) + '%';
+          document.getElementById('voter-info-display').classList.remove('hidden');
+        } else document.getElementById('voter-info-display').classList.add('hidden');
+      } else document.getElementById('voter-info-display').classList.add('hidden');
+    }
+
+    function selectSuggestedVoterId(voterId) {
+      document.getElementById('voter-id-input').value = voterId;
+      document.getElementById('voter-id-suggestions').classList.add('hidden');
+      document.getElementById('voter-id-suggestions').innerHTML = '';
+      updatePerformanceList();
+      // Don't call updateVoterIdSuggestions() here - it will reopen the suggestions
+      const voterData = findVoterByVoterId(voterId);
+      if (voterData) {
+        selectedRole = voterData.role;
+        document.getElementById('detected-name').textContent = voterData.name;
+        document.getElementById('detected-role').textContent = voterData.role;
+        document.getElementById('role-weight').textContent = Math.round(ROLE_WEIGHTS[voterData.role] * 100) + '%';
+        document.getElementById('voter-info-display').classList.remove('hidden');
+      }
+    }
+
+    function findVoterByVoterId(voterId) {
+      const allVoters = [...mdList, ...hodList, ...officerList];
+      return allVoters.find(v => v.voter_id.toLowerCase() === voterId.toLowerCase());
+    }
+
+    function updatePerformanceList() {
+      const listEl = document.getElementById('performance-list');
+      selectedPerformances = [];
+      listEl.innerHTML = performances.map(perf => `
+        <div onclick="togglePerformance('${perf.name}')" class="vote-card cursor-pointer p-4 rounded-xl border-2 border-slate-200 hover:border-amber-500 transition-all bg-white">
+          <div class="flex items-center gap-3">
+            <div class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center" id="check-${perf.name}"></div>
+            <span class="font-semibold text-slate-800">${perf.name}</span>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('selected-count').textContent = '0';
+    }
+
+    function togglePerformance(perfName) {
+      const checkEl = document.getElementById(`check-${perfName}`);
+      const cardEl = checkEl.closest('.vote-card');
+      if (selectedPerformances.includes(perfName)) {
+        selectedPerformances = selectedPerformances.filter(p => p !== perfName);
+        checkEl.innerHTML = '';
+        cardEl.classList.remove('selected');
+      } else {
+        if (selectedPerformances.length < 3) {
+          selectedPerformances.push(perfName);
+          checkEl.innerHTML = '✓';
+          cardEl.classList.add('selected');
+        }
+      }
+      document.getElementById('selected-count').textContent = selectedPerformances.length;
+    }
+
+    async function submitVote() {
+      const errorEl = document.getElementById('vote-error-1');
+      const voterId = document.getElementById('voter-id-input').value.trim();
+      if (!voterId) { errorEl.textContent = 'Please enter your voter ID'; errorEl.classList.remove('hidden'); return; }
+      const voterData = findVoterByVoterId(voterId);
+      if (!voterData) { errorEl.textContent = 'Your voter ID was not found'; errorEl.classList.remove('hidden'); return; }
+      if (votes.some(v => v.voter_id === voterId)) { errorEl.textContent = 'This voter ID has already voted!'; errorEl.classList.remove('hidden'); return; }
+      if (!selectedRole) { errorEl.textContent = 'Unable to detect your role'; errorEl.classList.remove('hidden'); return; }
+      if (selectedPerformances.length !== 3) { errorEl.textContent = 'Please select exactly 3 performances'; errorEl.classList.remove('hidden'); return; }
+      if (allData.length >= 999) { errorEl.textContent = 'System at maximum capacity'; errorEl.classList.remove('hidden'); return; }
+      
+      // Store voter data for verification
+      window.currentVoterForPhoneVerification = {
+        voter_id: voterId,
+        name: voterData.name,
+        role: selectedRole
+      };
+      
+      // Officers skip verification - go directly to step 2
+      if (selectedRole === 'Officer') {
+        await verifyAndCastVote();
+      } else {
+        // MD/HOD need verification - move to phone verification step
+        document.getElementById('vote-step-1').classList.add('hidden');
+        document.getElementById('vote-step-3').classList.remove('hidden');
+        document.getElementById('voter-phone-input').value = '';
+        document.getElementById('voter-phone-input').focus();
+        document.getElementById('phone-verify-error').classList.add('hidden');
+      }
+    }
+
+    async function processVoteQueue() {
+      if (isProcessingVotes || voteSubmissionQueue.length === 0) return;
+      
+      isProcessingVotes = true;
+      
+      while (voteSubmissionQueue.length > 0) {
+        const voteData = voteSubmissionQueue.shift();
+        
+        try {
+          const result = await window.dataSdk.create(voteData);
+          if (!result.isOk) {
+            console.error(`❌ Vote submission failed:`, result.error);
+          }
+        } catch (err) {
+          console.error(`Error processing vote from queue:`, err);
+        }
+        
+        // Small delay between submissions
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      
+      isProcessingVotes = false;
+    }
+
+    async function verifyPhoneAndCastVote() {
+      const phoneInput = document.getElementById('voter-phone-input').value.trim();
+      const errorEl = document.getElementById('phone-verify-error');
+      const voter = window.currentVoterForPhoneVerification;
+      
+      if (!phoneInput) {
+        errorEl.textContent = '🔐 Please enter verification code';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      // MD/HOD use fixed code 888
+      if (phoneInput !== '888') {
+        errorEl.textContent = '❌ Verification code incorrect';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      // Verification passed - proceed with vote submission
+
+      // Verification passed - proceed with vote submission
+      await verifyAndCastVote();
+    }
+
+    async function verifyAndCastVote() {
+      const voter = window.currentVoterForPhoneVerification;
+      const btn = document.getElementById('verify-phone-btn');
+      const submitBtn = document.getElementById('submit-vote-btn');
+      
+      // Disable button to prevent double submission
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Submitting...';
+      }
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Submitting...';
+      }
+
+      const voteData = {
+        type: 'vote',
+        voter_id: voter.voter_id,
+        name: voter.name,
+        role: voter.role,
+        vote1: selectedPerformances[0],
+        vote2: selectedPerformances[1],
+        vote3: selectedPerformances[2]
+      };
+      
+      voteSubmissionQueue.push(voteData);
+      processVoteQueue();
+      
+      // Show success screen
+      document.getElementById('vote-step-1').classList.add('hidden');
+      document.getElementById('vote-step-3').classList.add('hidden');
+      document.getElementById('vote-step-2').classList.remove('hidden');
+      
+      if (btn) {
+        btn.textContent = '✅ Verified';
+        btn.disabled = false;
+      }
+      if (submitBtn) {
+        submitBtn.textContent = '🗳️ Cast Vote';
+        submitBtn.disabled = false;
+      }
+      
+      // Reset after 2 seconds
+      setTimeout(() => {
+        selectedPerformances = [];
+        document.getElementById('voter-id-input').value = '';
+        document.getElementById('voter-info-display').classList.add('hidden');
+        window.currentVoterForPhoneVerification = null;
+        
+        // If mobile voter, redirect to thank you page
+        if (isMobileVoter) {
+          setTimeout(() => {
+            window.location.href = 'about:blank';
+          }, 1500);
+        }
+      }, 2000);
+    }
+
+    function goBackToVoterInfo() {
+      document.getElementById('vote-step-3').classList.add('hidden');
+      document.getElementById('vote-step-1').classList.remove('hidden');
+      document.getElementById('phone-verify-error').classList.add('hidden');
+      document.getElementById('voter-phone-input').value = '';
+    }
+
+    // DATA HANDLING
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data.filter(d => !d.deleted);
+        performances = allData.filter(d => d.type === 'performance');
+        mdList = allData.filter(d => d.type === 'md');
+        hodList = allData.filter(d => d.type === 'hod');
+        officerList = allData.filter(d => d.type === 'officer');
+        votes = allData.filter(d => d.type === 'vote');
+        
+        const allVotingStatuses = data.filter(d => d.type === 'voting_status');
+        votingStatus = allVotingStatuses.length > 0 ? allVotingStatuses.reduce((latest, current) => new Date(current.start_time) > new Date(latest.start_time) ? current : latest) : null;
+        
+        prizeSettings = allData.find(d => d.type === 'prize_settings');
+        generalSettings = allData.find(d => d.type === 'general_settings');
+        
+        // Check if voting is ended by checking is_ended flag on voting_status
+        let isVotingEnded = votingStatus && votingStatus.is_ended === true;
+        
+        if (votingStatus && !isVotingEnded) {
+          const startTime = new Date(votingStatus.start_time);
+          const endTime = new Date(startTime.getTime() + votingStatus.duration_minutes * 60 * 1000);
+          const timeLeft = Math.ceil((endTime - new Date()) / 1000);
+          console.log('⏱️ Voting in progress - timeLeft:', timeLeft, 'seconds');
+          if (timeLeft > 0) {
+            votingActive = true;
+            votingTimeRemaining = timeLeft;
+            if (votingTimerInterval) clearInterval(votingTimerInterval);
+            startSyncedTimer();
+          } else {
+            console.log('❌ Timer expired (timeLeft <= 0), marking as ended and starting countdown');
+            votingActive = false;
+            votingTimeRemaining = 0;
+            // Auto-mark voting as ended when timer expires
+            (async () => {
+              if (votingStatus && !votingStatus.is_ended) {
+                console.log('📝 Updating votingStatus.is_ended = true');
+                const result = await window.dataSdk.update({
+                  ...votingStatus,
+                  is_ended: true
+                });
+                console.log('✅ Update result:', result.isOk);
+              }
+              startResultsCountdown();
+            })();
+          }
+        } else if (isVotingEnded) {
+          console.log('🛑 Voting already ended - is_ended flag is true, starting countdown');
+          votingActive = false;
+          votingTimeRemaining = 0;
+          startResultsCountdown();
+        } else {
+          console.log('⏳ No voting status yet');
+          votingActive = false;
+          votingTimeRemaining = 0;
+        }
+        
+        if (prizeSettings) {
+          ROLE_WEIGHTS['MD'] = prizeSettings.md_weight / 100 || 0.10;
+          ROLE_WEIGHTS['HOD'] = prizeSettings.hod_weight / 100 || 0.40;
+          ROLE_WEIGHTS['Officer'] = prizeSettings.officer_weight / 100 || 0.50;
+          recognitionCount = prizeSettings.recognition_count || 4;
+        }
+        
+        if (generalSettings) {
+          document.getElementById('event-name').textContent = generalSettings.dashboard_title || 'FBVN KOM & Company Trip 2026';
+          const qrImg = document.querySelector('.absolute img[src*="qr"]');
+          if (qrImg) {
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(generalSettings.qr_code_url)}`;
+          }
+          updateGeneralSettingsInputs();
+        }
+        
+        updateAdminPanel();
+        updateVotingStatusBanner();
+        updateDashboard();
+      }
+    };
+
+    function updateGeneralSettingsInputs() {
+      if (generalSettings) {
+        document.getElementById('dashboard-title-input').value = generalSettings.dashboard_title || '';
+        document.getElementById('qr-code-url-input').value = generalSettings.qr_code_url || '';
+        const qrPreview = document.getElementById('qr-preview');
+        if (qrPreview && generalSettings.qr_code_url) {
+          qrPreview.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(generalSettings.qr_code_url)}`;
+        }
+      }
+    }
+
+    async function saveGeneralSettings() {
+      const dashboardTitle = document.getElementById('dashboard-title-input').value.trim();
+      const qrCodeUrl = document.getElementById('qr-code-url-input').value.trim();
+      const statusEl = document.getElementById('general-save-status');
+      const saveBtn = document.querySelector('button[onclick="saveGeneralSettings()"]');
+
+      if (!dashboardTitle) {
+        statusEl.innerHTML = '❌ Dashboard title cannot be empty';
+        statusEl.classList.remove('hidden', 'text-green-600', 'bg-green-50');
+        statusEl.classList.add('text-red-600', 'bg-red-50', 'border', 'border-red-200');
+        return;
+      }
+
+      if (!qrCodeUrl) {
+        statusEl.innerHTML = '❌ QR Code URL cannot be empty';
+        statusEl.classList.remove('hidden', 'text-green-600', 'bg-green-50');
+        statusEl.classList.add('text-red-600', 'bg-red-50', 'border', 'border-red-200');
+        return;
+      }
+
+      // Show loading state
+      saveBtn.disabled = true;
+      saveBtn.textContent = '⏳ Saving...';
+      statusEl.innerHTML = '📤 Saving...';
+      statusEl.classList.remove('hidden', 'text-green-600', 'bg-green-50', 'text-red-600', 'bg-red-50', 'border', 'border-red-200');
+      statusEl.classList.add('text-blue-600', 'bg-blue-50', 'border', 'border-blue-200');
+
+      try {
+        // Delete old settings if exists
+        if (generalSettings) {
+          await window.dataSdk.delete(generalSettings);
+        }
+
+        // Create new settings
+        const result = await window.dataSdk.create({
+          type: 'general_settings',
+          dashboard_title: dashboardTitle,
+          qr_code_url: qrCodeUrl
+        });
+
+        if (result.isOk) {
+          // Success message
+          statusEl.innerHTML = '✅ Settings saved successfully!';
+          statusEl.classList.remove('text-blue-600', 'bg-blue-50', 'border-blue-200', 'text-red-600', 'bg-red-50', 'border-red-200');
+          statusEl.classList.add('text-green-600', 'bg-green-50', 'border', 'border-green-200');
+          
+          // Update QR preview
+          const qrPreview = document.getElementById('qr-preview');
+          if (qrPreview) {
+            qrPreview.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrCodeUrl)}`;
+          }
+
+          // Reset button after 2 seconds
+          setTimeout(() => {
+            saveBtn.disabled = false;
+            saveBtn.textContent = '💾 Save Settings';
+            statusEl.classList.add('hidden');
+          }, 2000);
+        } else {
+          throw new Error(result.error?.message || 'Failed to save settings');
+        }
+      } catch (error) {
+        statusEl.innerHTML = `❌ Error: ${error.message}`;
+        statusEl.classList.remove('text-blue-600', 'bg-blue-50', 'border-blue-200', 'text-green-600', 'bg-green-50', 'border-green-200');
+        statusEl.classList.add('text-red-600', 'bg-red-50', 'border', 'border-red-200');
+        
+        saveBtn.disabled = false;
+        saveBtn.textContent = '💾 Save Settings';
+
+        setTimeout(() => {
+          statusEl.classList.add('hidden');
+        }, 3000);
+      }
+    }
+
+    function updateAdminPanel() {
+      document.getElementById('md-count').textContent = `(${mdList.length})`;
+      document.getElementById('hod-count').textContent = `(${hodList.length})`;
+      document.getElementById('officer-count').textContent = `(${officerList.length})`;
+      
+      document.getElementById('md-admin-list').innerHTML = mdList.map(md => `
+        <div class="flex items-center justify-between bg-blue-50 p-3 rounded-lg">
+          <div><p class="font-semibold text-slate-800">${md.name}</p><p class="text-sm text-slate-500">${md.voter_id}</p></div>
+          <button onclick="deleteMD('${md.__backendId}')" class="text-red-500 hover:text-red-700">✕</button>
+        </div>
+      `).join('');
+      
+      document.getElementById('hod-admin-list').innerHTML = hodList.map(hod => `
+        <div class="flex items-center justify-between bg-emerald-50 p-3 rounded-lg">
+          <div><p class="font-semibold text-slate-800">${hod.name}</p><p class="text-sm text-slate-500">${hod.voter_id}</p></div>
+          <button onclick="deleteHOD('${hod.__backendId}')" class="text-red-500 hover:text-red-700">✕</button>
+        </div>
+      `).join('');
+      
+      document.getElementById('officer-admin-list').innerHTML = officerList.map(officer => `
+        <div class="flex items-center justify-between bg-orange-50 p-3 rounded-lg">
+          <div><p class="font-semibold text-slate-800">${officer.name}</p><p class="text-sm text-slate-500">${officer.voter_id}</p></div>
+          <button onclick="deleteOfficer('${officer.__backendId}')" class="text-red-500 hover:text-red-700">✕</button>
+        </div>
+      `).join('');
+      
+      document.getElementById('performance-admin-list').innerHTML = performances.map(perf => `
+        <div class="flex items-center justify-between bg-slate-100 p-3 rounded-lg">
+          <span class="font-semibold text-slate-800">${perf.name}</span>
+          <button onclick="deletePerformance('${perf.__backendId}')" class="text-red-500 hover:text-red-700">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('votes-admin-list').innerHTML = votes.map(vote => `
+        <div class="bg-white p-4 rounded-lg border-l-4 border-blue-500">
+          <div class="flex items-center justify-between mb-3">
+            <p class="font-bold text-slate-800">${vote.name}</p>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full ${vote.role === 'MD' ? 'bg-blue-200 text-blue-700' : vote.role === 'HOD' ? 'bg-emerald-200 text-emerald-700' : 'bg-orange-200 text-orange-700'}">${vote.role}</span>
+          </div>
+          <div class="text-xs text-slate-500 mb-2">ID: ${vote.voter_id}</div>
+          <div class="flex gap-2 flex-wrap">
+            <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">1️⃣ ${vote.vote1}</span>
+            <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">2️⃣ ${vote.vote2}</span>
+            <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded">3️⃣ ${vote.vote3}</span>
+          </div>
+        </div>
+      `).join('');
+      
+      const startTimerBtn = document.getElementById('start-timer-btn');
+      const stopTimerBtn = document.getElementById('stop-timer-btn');
+      if (votingActive) {
+        if (startTimerBtn) { startTimerBtn.disabled = true; startTimerBtn.textContent = '⏳ Starting...'; }
+        if (stopTimerBtn) stopTimerBtn.disabled = false;
+        document.getElementById('admin-timer-status').textContent = 'Status: Voting Active';
+      } else if (votingStatus && votingTimeRemaining <= 0) {
+        if (startTimerBtn) { startTimerBtn.disabled = false; startTimerBtn.textContent = '▶️ Start Voting'; }
+        if (stopTimerBtn) stopTimerBtn.disabled = true;
+        document.getElementById('admin-timer-status').textContent = 'Status: Voting Ended';
+      } else {
+        if (startTimerBtn) { startTimerBtn.disabled = false; startTimerBtn.textContent = '▶️ Start Voting'; }
+        if (stopTimerBtn) stopTimerBtn.disabled = true;
+        document.getElementById('admin-timer-status').textContent = 'Status: Not Started';
+      }
+    }
+
+    function updateVotingStatusBanner() {
+      const banner = document.getElementById('voting-status-banner');
+      const statusText = document.getElementById('voting-status-text');
+      const countdownText = document.getElementById('voting-countdown-text');
+      const voteButton = document.getElementById('vote-button');
+
+      if (votingActive && votingTimeRemaining > 0) {
+        statusText.textContent = '🟢 Voting is now open!';
+        banner.classList.remove('bg-slate-100');
+        banner.classList.add('bg-green-50', 'border-2', 'border-green-200');
+        voteButton.disabled = false;
+        updateCountdownDisplay();
+        countdownText.classList.remove('hidden');
+      } else if (votingTimeRemaining <= 0 && votingStatus) {
+        statusText.textContent = '🛑 Voting has ended';
+        banner.classList.add('bg-red-50', 'border-2', 'border-red-200');
+        banner.classList.remove('bg-slate-100', 'bg-green-50');
+        voteButton.disabled = true;
+        countdownText.classList.add('hidden');
+      } else {
+        statusText.textContent = '⏱️ Voting not open yet';
+        banner.classList.remove('bg-green-50', 'border-2', 'border-green-200', 'bg-red-50', 'border-red-200');
+        banner.classList.add('bg-slate-100');
+        voteButton.disabled = true;
+        countdownText.classList.add('hidden');
+      }
+    }
+
+    function updateCountdownDisplay() {
+      const countdownText = document.getElementById('voting-countdown-text');
+      if (votingTimeRemaining > 0) {
+        const mins = Math.floor(votingTimeRemaining / 60);
+        const secs = votingTimeRemaining % 60;
+        countdownText.textContent = `⏱️ Time Remaining: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const adminCountdown = document.getElementById('admin-timer-countdown');
+      if (votingActive && votingTimeRemaining > 0) {
+        const mins = Math.floor(votingTimeRemaining / 60);
+        const secs = votingTimeRemaining % 60;
+        adminCountdown.textContent = `- Time Remaining: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        adminCountdown.classList.remove('hidden');
+      } else {
+        adminCountdown.classList.add('hidden');
+      }
+    }
+
+    function startSyncedTimer() {
+      if (votingTimerInterval) clearInterval(votingTimerInterval);
+      let hasCreatedVotingEnded = false;
+      votingTimerInterval = setInterval(() => {
+        if (votingStatus) {
+          const startTime = new Date(votingStatus.start_time);
+          const endTime = new Date(startTime.getTime() + votingStatus.duration_minutes * 60 * 1000);
+          votingTimeRemaining = Math.max(0, Math.ceil((endTime - new Date()) / 1000));
+        }
+        updateCountdownDisplay();
+        updateTimerDisplay();
+        if (votingTimeRemaining <= 0 && !hasCreatedVotingEnded) {
+          hasCreatedVotingEnded = true;
+          votingActive = false;
+          clearInterval(votingTimerInterval);
+          votingTimerInterval = null;
+          console.log('⏱️ Voting timer expired - timer remaining:', votingTimeRemaining);
+          (async () => {
+            console.log('📝 Marking voting as ended...');
+            // Mark voting as ended on voting_status record if not already marked
+            if (votingStatus && !votingStatus.is_ended) {
+              const result = await window.dataSdk.update({
+                ...votingStatus,
+                is_ended: true
+              });
+              console.log('✅ Voting marked as ended:', result.isOk);
+            }
+            updateVotingStatusBanner();
+            await new Promise(r => setTimeout(r, 500));
+            console.log('🎬 Starting countdown NOW from timer expiry');
+            startResultsCountdown();
+          })();
+        }
+      }, 1000);
+    }
+
+    function calculateScores() {
+      const scores = {};
+      performances.forEach(p => { scores[p.name] = 0; });
+      const perfRoleVotes = {};
+      performances.forEach(p => { perfRoleVotes[p.name] = { 'MD': 0, 'HOD': 0, 'Officer': 0 }; });
+      const totalVotesByRole = { 'MD': 0, 'HOD': 0, 'Officer': 0 };
+      votes.forEach(vote => {
+        [vote.vote1, vote.vote2, vote.vote3].forEach(perfName => {
+          if (perfName && perfRoleVotes[perfName]) {
+            perfRoleVotes[perfName][vote.role]++;
+            totalVotesByRole[vote.role]++;
+          }
+        });
+      });
+      Object.keys(scores).forEach(perfName => {
+        let totalScore = 0;
+        const mdScore = (perfRoleVotes[perfName]['MD'] / (totalVotesByRole['MD'] || 1)) * ROLE_WEIGHTS['MD'];
+        const hodScore = (perfRoleVotes[perfName]['HOD'] / (totalVotesByRole['HOD'] || 1)) * ROLE_WEIGHTS['HOD'];
+        const officerScore = (perfRoleVotes[perfName]['Officer'] / (totalVotesByRole['Officer'] || 1)) * ROLE_WEIGHTS['Officer'];
+        totalScore = mdScore + hodScore + officerScore;
+        scores[perfName] = {
+          weightedScore: Math.round(totalScore * 100000) / 100000,
+          mdVotes: perfRoleVotes[perfName]['MD'],
+          hodVotes: perfRoleVotes[perfName]['HOD'],
+          officerVotes: perfRoleVotes[perfName]['Officer']
+        };
+      });
+      return scores;
+    }
+
+    function sortPerformancesByScore(performances, scores) {
+      const sorted = [...performances].sort((a, b) => {
+        const scoreA = scores[a.name];
+        const scoreB = scores[b.name];
+        if (Math.abs(scoreA.weightedScore - scoreB.weightedScore) > 0.0001) return scoreB.weightedScore - scoreA.weightedScore;
+        if (scoreA.mdVotes !== scoreB.mdVotes) return scoreB.mdVotes - scoreA.mdVotes;
+        if (scoreA.hodVotes !== scoreB.hodVotes) return scoreB.hodVotes - scoreA.hodVotes;
+        return a.name.localeCompare(b.name);
+      });
+      let currentRank = 1;
+      sorted.forEach((perf, idx) => {
+        if (idx === 0) scores[perf.name].displayRank = 1;
+        else {
+          const prevScore = scores[sorted[idx - 1].name].weightedScore;
+          const currentScore = scores[perf.name].weightedScore;
+          scores[perf.name].displayRank = Math.abs(currentScore - prevScore) < 0.0001 ? scores[sorted[idx - 1].name].displayRank : idx + 1;
+        }
+      });
+      return sorted;
+    }
+
+    function updateDashboard() {
+      const allVotesInData = allData.filter(d => d.type === 'vote' && !d.deleted);
+      const totalVotesCount = allVotesInData.length * 3;
+      document.getElementById('total-votes').textContent = totalVotesCount;
+      document.getElementById('total-voters').textContent = allVotesInData.length;
+      const allPerfsInData = allData.filter(d => d.type === 'performance' && !d.deleted);
+      document.getElementById('total-performances').textContent = allPerfsInData.length;
+
+      // Update weight display
+      const mdPct = Math.round(ROLE_WEIGHTS['MD'] * 100);
+      const hodPct = Math.round(ROLE_WEIGHTS['HOD'] * 100);
+      const officerPct = Math.round(ROLE_WEIGHTS['Officer'] * 100);
+      const weightDisplay = document.getElementById('weight-display');
+      if (weightDisplay) {
+        weightDisplay.textContent = `MD ${mdPct}% | HOD ${hodPct}% | Officer ${officerPct}%`;
+      }
+
+      const allVotingEnded = allData.filter(d => d.type === 'voting_ended');
+      let hasVotingEnded = false;
+      if (votingStatus && votingStatus.is_ended === true) {
+        hasVotingEnded = true;
+      }
+      
+      // Only auto-start countdown once, and only on dashboard if NOT already showing results
+      const isOnResultsScreen = !document.getElementById('results-screen').classList.contains('hidden');
+      const isOnCountdownScreen = document.getElementById('results-countdown-overlay') !== null;
+      
+      if (hasVotingEnded && !resultsCountdownStarted && allVotesInData.length > 0 && !isOnResultsScreen && !isOnCountdownScreen) {
+        console.log('🎬 Auto-starting countdown from updateDashboard');
+        startResultsCountdown();
+      }
+      
+      if (hasVotingEnded && allVotesInData.length > 0) {
+        document.getElementById('results-button-container').classList.remove('hidden');
+      } else {
+        document.getElementById('results-button-container').classList.add('hidden');
+      }
+
+      const scores = calculateScores();
+      const sortedPerformances = sortPerformancesByScore(performances, scores);
+      const maxScore = Math.max(...Object.values(scores).map(s => s.weightedScore), 0.001);
+      const chartContainer = document.getElementById('racing-chart');
+      
+      if (sortedPerformances.length === 0) {
+        chartContainer.innerHTML = `<div class="text-center text-slate-500 py-8"><div class="text-4xl mb-2">🎭</div><p>No performances added yet.</p></div>`;
+        return;
+      }
+
+      const colorClasses = ['perf-color-1', 'perf-color-2', 'perf-color-3', 'perf-color-4', 'perf-color-5', 'perf-color-6', 'perf-color-7', 'perf-color-8'];
+      chartContainer.innerHTML = sortedPerformances.map((perf, index) => {
+        const scoreObj = scores[perf.name];
+        const score = scoreObj.weightedScore;
+        const displayRank = scoreObj.displayRank;
+        const percentage = (score / maxScore) * 100;
+        const colorClass = colorClasses[index % colorClasses.length];
+        const voteCount = votes.filter(v => v.vote1 === perf.name || v.vote2 === perf.name || v.vote3 === perf.name).length;
+        return `
+          <div class="flex items-center gap-4">
+            <div class="w-8 text-center font-bold text-white bg-slate-600 rounded-lg py-1">#${displayRank}</div>
+            <div class="flex-1">
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-slate-800 text-lg">${perf.name}</span>
+                <span class="text-sm font-semibold text-slate-500">${voteCount} ${voteCount === 1 ? 'vote' : 'votes'}</span>
+              </div>
+              <div class="h-10 bg-gradient-to-r from-slate-100 to-slate-200 rounded-xl overflow-hidden shadow-md">
+                <div class="racing-bar h-full rounded-xl flex items-center justify-end pr-4 ${colorClass}" style="width: ${Math.max(percentage, 5)}%;">
+                  <span class="text-white text-sm font-bold drop-shadow">${(score * 100).toFixed(3)}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showResultsScreen() {
+      // Update results event name from config
+      document.getElementById('results-event-name').textContent = document.getElementById('event-name').textContent;
+      
+      const scores = calculateScores();
+      const sortedPerformances = sortPerformancesByScore(performances, scores);
+
+      // Group performances by rank
+      const rankGroups = {};
+      sortedPerformances.forEach(perf => {
+        const displayRank = scores[perf.name].displayRank;
+        if (!rankGroups[displayRank]) rankGroups[displayRank] = [];
+        rankGroups[displayRank].push(perf);
+      });
+
+      // Helper function to format performance names
+      function formatPerfNames(perfs) {
+        return perfs.map(p => p.name).join(' / ');
+      }
+
+      // Display Top 3 (grouped if tied) - keep structure, clear content if empty
+      const firstPerfs = rankGroups[1];
+      if (firstPerfs) {
+        document.getElementById('first-place-name').textContent = formatPerfNames(firstPerfs);
+        document.getElementById('first-place-score').textContent = `${(scores[firstPerfs[0].name].weightedScore * 100).toFixed(2)}%`;
+      } else {
+        document.getElementById('first-place-name').textContent = '';
+        document.getElementById('first-place-score').textContent = '';
+      }
+
+      const secondPerfs = rankGroups[2];
+      if (secondPerfs) {
+        document.getElementById('second-place-name').textContent = formatPerfNames(secondPerfs);
+        document.getElementById('second-place-score').textContent = `${(scores[secondPerfs[0].name].weightedScore * 100).toFixed(2)}%`;
+      } else {
+        document.getElementById('second-place-name').textContent = '';
+        document.getElementById('second-place-score').textContent = '';
+      }
+
+      const thirdPerfs = rankGroups[3];
+      if (thirdPerfs) {
+        document.getElementById('third-place-name').textContent = formatPerfNames(thirdPerfs);
+        document.getElementById('third-place-score').textContent = `${(scores[thirdPerfs[0].name].weightedScore * 100).toFixed(2)}%`;
+      } else {
+        document.getElementById('third-place-name').textContent = '';
+        document.getElementById('third-place-score').textContent = '';
+      }
+
+      // Recognition List (rank 4+)
+      const recognitionListEl = document.getElementById('recognition-list');
+      let recognitionHtml = '';
+      
+      const ranksToShow = Object.keys(rankGroups)
+        .map(r => parseInt(r))
+        .filter(r => r >= 4)
+        .sort((a, b) => a - b)
+        .slice(0, recognitionCount);
+
+      if (ranksToShow.length === 0) {
+        recognitionListEl.innerHTML = `<div class="text-center text-slate-500 py-8"><p>No other performances to recognize.</p></div>`;
+        return;
+      }
+
+      ranksToShow.forEach(rank => {
+        const perfs = rankGroups[rank];
+        const isFirstRecognition = rank === 4;
+        const perfNamesStr = perfs.map(p => p.name).join(' / ');
+        const firstPerfScore = scores[perfs[0].name].weightedScore * 100;
+        
+        recognitionHtml += `
+          <div class="flex items-center justify-between p-4 rounded-xl ${isFirstRecognition ? 'bg-gradient-to-r from-amber-100 to-amber-50 border-2 border-amber-400 shadow-lg ring-2 ring-amber-300' : 'bg-slate-100'}">
+            <div class="flex items-center gap-4 flex-1">
+              <div class="text-2xl font-bold ${isFirstRecognition ? 'text-amber-700 bg-amber-200 w-10 h-10 flex items-center justify-center rounded-full' : 'text-amber-600'}">#${rank}</div>
+              <div class="flex-1">
+                <p class="font-bold text-slate-800">${perfNamesStr}</p>
+                <p class="text-sm text-slate-500">${firstPerfScore.toFixed(2)}%</p>
+              </div>
+            </div>
+            <span class="text-2xl ml-4">${isFirstRecognition ? '🌟' : '⭐'}</span>
+          </div>
+        `;
+      });
+
+      recognitionListEl.innerHTML = recognitionHtml;
+    }
+
+    async function startResultsCountdown() {
+      console.log('🎬 startResultsCountdown called - resultsCountdownStarted:', resultsCountdownStarted, 'isMobileVoter:', isMobileVoter);
+      
+      if (resultsCountdownStarted) {
+        console.log('⚠️ Countdown already started, skipping');
+        return;
+      }
+      
+      // On mobile, don't show countdown - just close modal and let voter refresh
+      if (isMobileVoter) {
+        console.log('📱 Mobile voter - skipping countdown, voting complete');
+        resultsCountdownStarted = true;
+        // Mobile voters don't see countdown or results, just silent completion
+        return;
+      }
+      
+      console.log('✅ Desktop mode - starting countdown overlay');
+      resultsCountdownStarted = true;
+      
+      // Clean up duplicate votes FIRST before starting countdown
+      await cleanupDuplicateVotes();
+      
+      const dashboardView = document.getElementById('dashboard-view');
+      const resultsScreen = document.getElementById('results-screen');
+      const adminPanel = document.getElementById('admin-panel');
+      
+      if (document.getElementById('vote-modal') && !document.getElementById('vote-modal').classList.contains('hidden')) {
+        closeVoteModal();
+      }
+      
+      dashboardView.classList.add('hidden');
+      resultsScreen.classList.add('hidden');
+      adminPanel.classList.add('hidden');
+      
+      const countdownOverlay = document.createElement('div');
+      countdownOverlay.id = 'results-countdown-overlay';
+      countdownOverlay.className = 'fixed inset-0 bg-gradient-to-br from-amber-900/80 to-slate-900/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center';
+      countdownOverlay.innerHTML = `
+        <div class="text-center">
+          <div class="text-5xl md:text-6xl font-bold text-amber-300 mb-12">Voting Ended 🎉</div>
+          <div id="countdown-container" class="relative w-48 h-48 md:w-80 md:h-80 flex items-center justify-center">
+            <style>
+              @keyframes countdown-scale {
+                0% { transform: scale(1); opacity: 1; }
+                50% { transform: scale(1.2); opacity: 1; }
+                100% { transform: scale(0.5); opacity: 0; }
+              }
+              .countdown-number {
+                animation: countdown-scale 1s ease-out forwards;
+                font-size: 10rem;
+                font-weight: bold;
+                line-height: 1;
+                color: #fcd34d;
+                text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+              }
+            </style>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(countdownOverlay);
+      console.log('✅ Countdown overlay created');
+      
+      let countdownTime = 10;
+      let isManualStop = false;
+      
+      function showNumber(num) {
+        const container = document.getElementById('countdown-container');
+        if (!container) return;
+        console.log('🔢 Showing countdown number:', num);
+        playCountdownSound(); // Play beep for each number
+        const numberEl = document.createElement('div');
+        numberEl.className = 'countdown-number absolute';
+        numberEl.textContent = num;
+        container.appendChild(numberEl);
+        setTimeout(() => { if (numberEl && numberEl.parentNode) numberEl.remove(); }, 1000);
+      }
+      
+      // Show first number immediately
+      showNumber(countdownTime);
+      countdownTime--;
+      
+      const countdownInterval = setInterval(() => {
+        if (isManualStop) {
+          console.log('⏹️ Manual stop triggered');
+          clearInterval(countdownInterval);
+          const overlay = document.getElementById('results-countdown-overlay');
+          if (overlay) overlay.remove();
+          resultsCountdownStarted = false;
+          dashboardView.classList.remove('hidden');
+          return;
+        }
+        if (countdownTime > 0) {
+          showNumber(countdownTime);
+          countdownTime--;
+        } else {
+          console.log('✅ Countdown finished - showing results');
+          clearInterval(countdownInterval);
+          setTimeout(() => {
+            const overlay = document.getElementById('results-countdown-overlay');
+            if (overlay) overlay.remove();
+            resultsScreen.classList.remove('hidden');
+            showResultsScreen();
+            createFireworks();
+          }, 500);
+        }
+      }, 1000); // Change to 1 second interval
+      
+      window.stopCountdown = () => { isManualStop = true; };
+    }
+
+    function createFireworks() {
+      const colors = ['#FFD700', '#FFA500', '#FF69B4', '#00CED1', '#FF1493', '#FFB6C1'];
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          const x = Math.random() * window.innerWidth;
+          const y = Math.random() * window.innerHeight * 0.5;
+          for (let j = 0; j < 50; j++) {
+            const particle = document.createElement('div');
+            particle.style.position = 'fixed';
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.width = '8px';
+            particle.style.height = '8px';
+            particle.style.borderRadius = '50%';
+            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            particle.style.zIndex = '9999';
+            const angle = (Math.PI * 2 * j) / 50;
+            const velocity = 5 + Math.random() * 5;
+            const vx = Math.cos(angle) * velocity;
+            const vy = Math.sin(angle) * velocity;
+            let px = 0, py = 0;
+            let life = 1;
+            const animate = () => {
+              px += vx;
+              py += vy;
+              py += 0.3;
+              life -= 0.02;
+              particle.style.left = (x + px) + 'px';
+              particle.style.top = (y + py) + 'px';
+              particle.style.opacity = life;
+              if (life > 0) requestAnimationFrame(animate);
+              else particle.remove();
+            };
+            document.body.appendChild(particle);
+            animate();
+          }
+        }, i * 300);
+      }
+    }
+
+    function playCountdownSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioContext.currentTime;
+        
+        // Create high-pitch beep for countdown
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        
+        osc.connect(gain);
+        gain.connect(audioContext.destination);
+        
+        osc.frequency.value = 800; // High pitch
+        osc.type = 'sine';
+        
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+        
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } catch (err) {
+        // Audio context may not be available, silently continue
+      }
+    }
+
+    async function cleanupDuplicateVotes() {
+      // Group votes by email and keep only the first one
+      const votesInData = allData.filter(d => d.type === 'vote' && !d.deleted);
+      const votesByEmail = {};
+      
+      for (const vote of votesInData) {
+        const email = vote.email.toLowerCase();
+        if (!votesByEmail[email]) {
+          votesByEmail[email] = [];
+        }
+        votesByEmail[email].push(vote);
+      }
+      
+      // Delete duplicate votes, keeping only first
+      for (const email in votesByEmail) {
+        const emailVotes = votesByEmail[email];
+        if (emailVotes.length > 1) {
+          // Sort by creation time (oldest first)
+          emailVotes.sort((a, b) => new Date(a.__backendId || 0) - new Date(b.__backendId || 0));
+          
+          // Delete all except the first one
+          for (let i = 1; i < emailVotes.length; i++) {
+            const result = await window.dataSdk.delete(emailVotes[i]);
+            if (result.isOk) {
+              console.log(`✅ Deleted duplicate vote for ${email}`);
+            }
+          }
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+            document.getElementById('event-name').textContent = config.event_name || defaultConfig.event_name;
+            defaultConfig.voting_duration = config.voting_duration || defaultConfig.voting_duration;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ['main_title', config.main_title || defaultConfig.main_title],
+            ['event_name', config.event_name || defaultConfig.event_name],
+            ['voting_duration', String(config.voting_duration || defaultConfig.voting_duration)]
+          ])
+        });
+      }
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+          return;
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Detect device type based on screen width
+      const screenWidth = window.innerWidth;
+      
+      // Mobile voter: < 768px - voting only
+      // Desktop: >= 768px - admin & leaderboard
+      isMobileVoter = screenWidth < 768;
+      isDesktopProjector = screenWidth >= 768;
+      
+      if (isMobileVoter) {
+        // Mobile voting interface - hide admin and leaderboard
+        console.log('📱 Mobile voter interface loaded');
+        
+        // Hide admin button
+        const adminBtn = document.querySelector('button[onclick="showAdminLogin()"]');
+        if (adminBtn) adminBtn.parentElement.style.display = 'none';
+        
+        // Hide QR code
+        const qrImg = document.querySelector('.absolute.top-4.left-4 img');
+        if (qrImg) qrImg.parentElement.style.display = 'none';
+        
+        // Hide stats cards (Total Votes, Voters, Performances)
+        const statsContainer = document.querySelector('#dashboard-view > .grid.grid-cols-3');
+        if (statsContainer) statsContainer.style.display = 'none';
+        
+        // Hide Live Leaderboard
+        const leaderboardContainers = document.querySelectorAll('#dashboard-view .glass-card');
+        leaderboardContainers.forEach(container => {
+          if (container.querySelector('#racing-chart')) {
+            container.style.display = 'none';
+          }
+        });
+        
+        // Hide voting status banner
+        const votingStatusBanner = document.getElementById('voting-status-banner');
+        if (votingStatusBanner) votingStatusBanner.style.display = 'none';
+        
+        // Hide Results button
+        const resultsBtn = document.getElementById('results-button-container');
+        if (resultsBtn) resultsBtn.style.display = 'none';
+        
+      } else {
+        // Desktop projector interface - hide vote button, show admin & leaderboard
+        console.log('🖥️ Desktop projector interface loaded');
+        
+        // Hide vote button on desktop
+        const voteBtn = document.getElementById('vote-button');
+        if (voteBtn) voteBtn.parentElement.style.display = 'none';
+      }
+      
+      initApp();
+      lucide.createIcons();
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e5752d0155949f7',t:'MTc3NTA0MzY3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
