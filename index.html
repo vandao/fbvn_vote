@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Performance Voting System</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="/_sdk/element_sdk.js"></script>
-  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://c5aq16jhazqncvkg.canvacode.com/codelet/eyJhbGciOiJIUzI1NiJ9.eyJjIjoiYzVhcTE2amhhenFuY3ZrZyIsImV4cCI6MTc3NTE4MjI1NCwiZGVwIjoiQVNTSVNUQU5UX1RIUkVBRF9DT0RFTEVUIzAyZWNiOGExLTM4ZGMtNDhkMS04MTI0LTVjMWIwYzdjYjM1YSJ9.sQ17XZeWuGjOs7u-ZVKwkGxQqQmIv8PEBEGxHcs8CIw/element_sdk.js?pin_id=f658986d268de3c387466e6a6f544902"></script>
+  <script src="https://c5aq16jhazqncvkg.canvacode.com/codelet/eyJhbGciOiJIUzI1NiJ9.eyJjIjoiYzVhcTE2amhhenFuY3ZrZyIsImV4cCI6MTc3NTE4MjI1NCwiZGVwIjoiQVNTSVNUQU5UX1RIUkVBRF9DT0RFTEVUIzAyZWNiOGExLTM4ZGMtNDhkMS04MTI0LTVjMWIwYzdjYjM1YSJ9.sQ17XZeWuGjOs7u-ZVKwkGxQqQmIv8PEBEGxHcs8CIw/data_sdk.js?pin_id=f658986d268de3c387466e6a6f544902"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&amp;family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -1196,6 +1196,7 @@
     // DATA HANDLING
     const dataHandler = {
       onDataChanged(data) {
+        console.log("aaa");
         allData = data.filter(d => !d.deleted);
         performances = allData.filter(d => d.type === 'performance');
         mdList = allData.filter(d => d.type === 'md');
@@ -2012,5 +2013,5 @@
       lucide.createIcons();
     });
   </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e5752d0155949f7',t:'MTc3NTA0MzY3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e5752d0155949f7',t:'MTc3NTA0MzY3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='https://c5aq16jhazqncvkg.canvacode.com/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
